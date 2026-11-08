@@ -1,0 +1,26 @@
+{
+  "name": "guard",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/pipeline.mjs",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/test_guard.mjs && node test/test_web.mjs",
+    "bench": "node test/bench.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "luaparse": "^0.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  }
+}

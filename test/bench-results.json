@@ -1,0 +1,158 @@
+{
+  "createdAt": "2026-11-08T15:34:35.547Z",
+  "runtime": "native Lua 5.4.8",
+  "platform": "win32",
+  "samples": 5,
+  "metric": "median Lua CPU seconds, includes string decoding; excludes compile/loadfile",
+  "limits": "Synthetic local workloads, not a protection-strength or executor benchmark",
+  "cases": [
+    {
+      "name": "arithmetic",
+      "checksum": "72187500",
+      "variants": [
+        {
+          "profile": "original",
+          "medianSeconds": 0.185,
+          "factor": 1,
+          "bytes": 80,
+          "samples": [
+            0.181,
+            0.185,
+            0.18,
+            0.191,
+            0.194
+          ]
+        },
+        {
+          "profile": "fast",
+          "medianSeconds": 0.194,
+          "factor": 1.049,
+          "bytes": 136,
+          "samples": [
+            0.182,
+            0.183,
+            0.205,
+            0.194,
+            0.197
+          ]
+        },
+        {
+          "profile": "balanced",
+          "medianSeconds": 0.193,
+          "factor": 1.043,
+          "bytes": 734,
+          "samples": [
+            0.193,
+            0.208,
+            0.192,
+            0.192,
+            0.215
+          ]
+        }
+      ]
+    },
+    {
+      "name": "strings",
+      "checksum": "105000000",
+      "variants": [
+        {
+          "profile": "original",
+          "medianSeconds": 0.257,
+          "factor": 1,
+          "bytes": 227,
+          "samples": [
+            0.253,
+            0.257,
+            0.251,
+            0.275,
+            0.263
+          ]
+        },
+        {
+          "profile": "fast",
+          "medianSeconds": 0.272,
+          "factor": 1.058,
+          "bytes": 354,
+          "samples": [
+            0.281,
+            0.266,
+            0.271,
+            0.273,
+            0.272
+          ]
+        },
+        {
+          "profile": "balanced",
+          "medianSeconds": 0.298,
+          "factor": 1.16,
+          "bytes": 1234,
+          "samples": [
+            0.326,
+            0.298,
+            0.324,
+            0.289,
+            0.295
+          ]
+        }
+      ]
+    },
+    {
+      "name": "selected-function",
+      "checksum": "376499978",
+      "variants": [
+        {
+          "profile": "original",
+          "medianSeconds": 0.145,
+          "factor": 1,
+          "bytes": 192,
+          "samples": [
+            0.142,
+            0.145,
+            0.141,
+            0.148,
+            0.147
+          ]
+        },
+        {
+          "profile": "fast",
+          "medianSeconds": 0.145,
+          "factor": 1,
+          "bytes": 384,
+          "samples": [
+            0.145,
+            0.14,
+            0.144,
+            0.179,
+            0.148
+          ]
+        },
+        {
+          "profile": "balanced",
+          "medianSeconds": 0.143,
+          "factor": 0.986,
+          "bytes": 984,
+          "samples": [
+            0.148,
+            0.141,
+            0.143,
+            0.142,
+            0.143
+          ]
+        },
+        {
+          "profile": "balanced+flatten",
+          "medianSeconds": 0.625,
+          "factor": 4.31,
+          "bytes": 1362,
+          "samples": [
+            0.616,
+            0.604,
+            0.705,
+            0.684,
+            0.625
+          ]
+        }
+      ]
+    }
+  ]
+}
