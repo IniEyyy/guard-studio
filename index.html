@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121514">
+  <title>Guard Studio | Lua source protection</title>
+  <link rel="icon" type="image/svg+xml" href="/web/mark.svg">
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#workspace" aria-label="Guard Studio, Workspace"><img src="/web/mark.svg" width="35" height="35" alt=""><span>guard<span class="brand-sub">STUDIO</span></span></a>
+    <div class="nav-caption">YOUR TOOLKIT</div>
+    <nav aria-label="Navigasi utama">
+      <button class="nav-item active" data-view="workspace" aria-current="page"><span class="nav-icon">{ }</span>Workspace<span class="nav-count">01</span></button>
+      <button class="nav-item" data-view="comparison"><span class="nav-icon">▥</span>Perbandingan</button>
+      <button class="nav-item" data-view="guide"><span class="nav-icon">≡</span>Panduan</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span> Browser-only engine<p>Source tetap di perangkatmu.<br>Tanpa akun. Tanpa upload server.</p><span class="version">LOCAL BUILD / 0.1</span></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div><span class="muted">Toolkit</span><span class="slash">/</span><span id="breadcrumb">Workspace</span></div><span class="local-badge"><span class="live-dot"></span> LOCAL & PRIVATE</span></header>
+    <main>
+      <section id="view-workspace" class="view">
+        <div class="page-heading"><div><p class="eyebrow">LUA SOURCE PROTECTION</p><h1>Kode tetap milikmu<span class="accent">.</span></h1><p class="subtitle">Obfuscation ringan, dengan kendali penuh atas tradeoff-nya.</p></div><span class="engine-pill">AST ENGINE <span>v0.1</span></span></div>
+        <div class="trust-strip"><div><strong>27</strong><span>Tes engine lulus <small>native Lua 5.4.8</small></span></div><div><strong>0</strong><span>Source dikirim <small>diproses di browser</small></span></div><div><strong>2</strong><span>Profil proteksi <small>fast & balanced</small></span></div></div>
+        <div class="workspace-grid">
+          <div class="workspace-main">
+            <div class="editor-grid">
+              <section class="editor-card" id="dropzone" aria-labelledby="input-heading">
+                <header class="editor-header"><span><span class="file-dot"></span><strong id="input-heading">Source</strong><span class="file-name" id="file-name">main.lua</span></span><button id="upload" class="icon-button" title="Unggah berkas Lua" aria-label="Unggah berkas Lua">↑ <span>Unggah</span></button><input type="file" id="file-input" accept=".lua,.txt" hidden></header>
+                <div class="editor-body"><pre id="input-lines" class="line-numbers" aria-hidden="true">1</pre><textarea id="source" aria-label="Source Lua" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Tempel source Lua milikmu di sini…"></textarea></div>
+                <footer class="editor-footer"><span id="source-info">0 byte · UTF-8</span><div><button id="demo" class="text-button">Muat contoh</button><button id="clear" class="text-button muted">Kosongkan</button></div></footer>
+              </section>
+              <section class="editor-card output-card" aria-labelledby="output-heading">
+                <header class="editor-header"><span><span class="file-dot lime"></span><strong id="output-heading">Hasil</strong><span class="file-name" id="output-name">main.guard.lua</span></span><span id="output-badge" class="small-badge">BELUM DIPROSES</span></header>
+                <div class="editor-body"><pre id="output-lines" class="line-numbers" aria-hidden="true">1</pre><textarea id="output" aria-label="Hasil obfuscation" readonly spellcheck="false" placeholder="Hasil akan muncul di sini.&#10;&#10;Source tidak pernah dijalankan."></textarea></div>
+                <footer class="editor-footer"><span id="output-info">Menunggu transformasi</span><button id="copy" class="text-button" disabled>Salin kode</button></footer>
+              </section>
+            </div>
+            <div id="notice" class="notice" role="status" aria-live="polite"><span class="notice-icon">i</span><span id="notice-text">Siap. Pilih profil lalu klik Obfuscate source.</span></div>
+            <div class="result-stats" aria-label="Statistik hasil"><div><span>Nama diubah</span><strong id="stat-renamed">-</strong></div><div><span>String dimasking</span><strong id="stat-strings">-</strong></div><div><span>Ukuran hasil / input</span><strong id="stat-size">-</strong></div><div><span>Waktu transformasi</span><strong id="stat-time">-</strong></div></div>
+            <p class="fine-print">Waktu transformasi bukan runtime script. Hasil lebih besar tidak berarti proteksi lebih kuat.</p>
+          </div>
+          <aside class="settings-card" aria-labelledby="settings-heading">
+            <div class="settings-top"><span class="eyebrow">BUILD SETTINGS</span><h2 id="settings-heading">Pilih tradeoff-mu.</h2></div>
+            <fieldset class="profiles"><legend>Profil proteksi</legend>
+              <label class="profile-option"><input type="radio" name="profile" value="fast"><span><strong>Fast<span class="profile-tag">RINGAN</span></strong><small>Rename local, buang komentar.<br>Tanpa masking string.</small></span></label>
+              <label class="profile-option"><input type="radio" name="profile" value="balanced" checked><span><strong>Balanced<span class="profile-tag">DEFAULT</span></strong><small>Tambahkan masking string.<br>Decode sekali saat startup.</small></span></label>
+            </fieldset>
+            <div id="profile-note" class="profile-note">Benchmark lokal: 0,99–1,16× waktu asli. Bukan jaminan untuk setiap script.</div>
+            <details class="advanced"><summary>Opsi lanjutan <span>+</span></summary>
+              <label for="flatten">Flatten fungsi pilihan</label><input id="flatten" type="text" placeholder="price, validate" autocomplete="off"><p>Opsional. Hanya assignment, call, if, return. Hindari fungsi panas: benchmark fungsi pilihan menjadi 4,31× lebih lambat.</p>
+              <label for="seed">Seed build</label><input id="seed" type="text" placeholder="Otomatis, acak tiap build" maxlength="128" autocomplete="off"><p>Seed sama menghasilkan build yang sama. Seed bukan kunci rahasia.</p>
+              <label class="check-option"><input id="keep-names" type="checkbox">Pertahankan nama local</label>
+            </details>
+            <label class="check-option pretty-option"><input id="pretty" type="checkbox" checked>Format multiline</label>
+            <button id="generate" class="primary-button"><span id="generate-label">Obfuscate source</span><span>↗</span></button>
+            <button id="cancel" class="text-button cancel" hidden>Batalkan transformasi</button>
+            <button id="download" class="download-button" disabled>↓ <span>Unduh .lua</span></button>
+            <div class="compat-note"><strong>Lua 5.3 / subset 5.4</strong><p>Belum mendukung Luau, <code>&lt;const&gt;</code>, atau <code>&lt;close&gt;</code>. Maksimal 2 MiB. Tidak menjalankan Lua.</p></div>
+          </aside>
+        </div>
+        <div class="honest-note"><div class="note-mark">!</div><div><strong>Lapisan perlindungan, bukan kotak terkunci.</strong><p>String tetap dapat diambil saat runtime. Guard belum memiliki lapisan VM. <button class="inline-link" data-view="comparison">Lihat perbandingan yang jujur ↗</button></p></div></div>
+      </section>
+      <section id="view-comparison" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">EVIDENCE, NOT CLAIMS</p><h1>Sulit dibaca ≠ tidak bisa dibuka<span class="accent">.</span></h1><p class="subtitle">Perbandingan berdasarkan sampel yang dianalisis, bukan seluruh produk.</p></div></div>
+        <div class="comparison-intro"><strong>Guard mengutamakan runtime ringan.</strong><p>Setiap lapisan Guard punya biaya dan batas berbeda. Masking string masih reversibel dan sebagian struktur terlihat. Tabel ini membandingkan lapisan Guard saja.</p></div>
+        <div class="table-card"><div class="section-header"><h2>Lapisan proteksi</h2><span class="small-badge">PENILAIAN KUALITATIF</span></div><div class="table-scroll"><table><thead><tr><th>Proteksi</th><th>Kesulitan analisis</th><th>Lapisan yang diamati</th><th>Runtime vs asli</th></tr></thead><tbody id="comparison-rows"></tbody></table></div></div>
+        <div class="benchmark-grid"><div class="table-card"><div class="section-header"><h2>Biaya runtime Guard</h2><span class="small-badge">LUA 5.4.8</span></div><div id="benchmark-bars" class="benchmark-bars"></div><p class="chart-note">Median 5 sampel per workload. 1× = waktu source asli. Semua checksum sama. Angka 0,99× mencerminkan variasi pengukuran, bukan klaim akselerasi.</p></div><div class="method-card"><p class="eyebrow">BATAS PENGUKURAN</p><h2>Tidak ada skor cracking buatan.</h2><p>Benchmark hanya workload sintetis: aritmetika, string, dan fungsi pilihan. Waktu CPU mencakup decode string, tidak mencakup kompilasi.</p><p>Runtime hanya diukur untuk lapisan Guard pada workload lokal yang sama. Kombinasi custom yang belum diuji tidak diperingkat di sini.</p><a id="benchmark-download" download="guard-benchmark.json">Unduh data benchmark ↗</a></div></div>
+      </section>
+      <section id="view-guide" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">A SMALL, PRACTICAL GUIDE</p><h1>Proteksi sesuai kebutuhan<span class="accent">.</span></h1><p class="subtitle">Jangan menukar kompatibilitas dan kecepatan dengan klaim yang belum diuji.</p></div></div>
+        <div class="guide-grid"><article class="guide-card"><span class="guide-step">01</span><h2>Masukkan source milikmu</h2><p>Tempel Lua atau unggah .lua/.txt. UTF-8 dan byte Latin-1 ditangani tanpa mengubah byte unduhan. Tidak ada source dikirim ke server atau disimpan otomatis.</p></article><article class="guide-card"><span class="guide-step">02</span><h2>Pilih profil</h2><p>Fast untuk overhead minimal. Balanced menyamarkan literal string dan mendekode sekali saat startup. Tidak ada interpreter VM tambahan pada profil bawaan.</p></article><article class="guide-card"><span class="guide-step">03</span><h2>Flatten secukupnya</h2><p>Pilih fungsi sederhana yang jarang dipanggil. Local, loop, goto, dan fungsi bersarang ditolak untuk flatten. Jangan aktifkan untuk seluruh script.</p></article><article class="guide-card"><span class="guide-step">04</span><h2>Uji pada host sebenarnya</h2><p>27 tes engine lulus di native Lua 5.4.8, bukan di semua executor. Website hanya memeriksa parser dan batas local. Bandingkan perilaku output di lingkungan milikmu sebelum rilis.</p></article></div>
+        <div class="honest-note"><div class="note-mark">!</div><div><strong>Rahasia yang menentukan tetap di server.</strong><p>Obfuscation hanya menaikkan biaya analisis. Seed dan decoder ada di output. Kode yang memakai debug local, inspeksi source, atau batas upvalue/register ekstrem memerlukan pengujian tersendiri.</p></div></div>
+      </section>
+      <footer class="site-footer"><span>GUARD STUDIO <span class="muted">/</span> LOCAL SOURCE TOOLKIT</span><span>No execution. No source uploads.</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/web/app.mjs"></script>
+</body>
+</html>
