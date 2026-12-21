@@ -71,7 +71,7 @@ print('GUARD_CPU',string.format('%.9f',os.clock()-started))`, 'latin1');
   }
   const output = path.join(ROOT, 'test', 'bench-results.json');
   fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-  console.log('\nBenchmark selesai. Semua checksum sama.');
+  console.log('\nBenchmark complete. All checksums match.');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

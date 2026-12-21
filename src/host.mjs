@@ -1,10 +1,17 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WS = path.resolve(ROOT, '..');
-const LUA = path.join(WS, 'build', 'lua.exe');
-const LUAC = path.join(WS, 'build', 'luac.exe');
+function resolveBinary(envName, fallback) {
+  if (process.env[envName]) return process.env[envName];
+  const exe = process.platform === 'win32' ? `${fallback}.exe` : fallback;
+  const sibling = path.join(WS, 'build', exe);
+  return fs.existsSync(sibling) ? sibling : exe;
+}
+const LUA = resolveBinary('LUA_BIN', 'lua');
+const LUAC = resolveBinary('LUAC_BIN', 'luac');
 
 export function runLua(file, args = []) {
   const r = spawnSync(LUA, [file, ...args], { encoding: 'latin1', maxBuffer: 1 << 26, timeout: 20000 });

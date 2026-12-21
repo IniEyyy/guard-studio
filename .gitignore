@@ -3,5 +3,7 @@ dist/
 .env
 .env.*
 *.log
+.DS_Store
+Thumbs.db
 test/*.gen.lua
 test/*.guard.lua

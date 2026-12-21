@@ -1,21 +1,43 @@
 {
-  "name": "guard",
+  "name": "guard-studio",
   "version": "1.0.0",
-  "description": "",
+  "description": "A local-first Lua AST obfuscator with a browser studio and CLI.",
   "main": "src/pipeline.mjs",
   "directories": {
     "test": "test"
   },
   "scripts": {
-    "test": "node test/test_guard.mjs && node test/test_web.mjs",
-    "bench": "node test/bench.mjs",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node test/test_guard.mjs && node test/test_web.mjs",
+    "test:engine": "node test/test_guard.mjs",
+    "test:web": "node test/test_web.mjs",
+    "test:browser": "node test/test_browser.mjs",
+    "test:roundtrip": "node test/test_roundtrip.mjs",
+    "bench": "node test/bench.mjs"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "lua",
+    "obfuscator",
+    "ast",
+    "browser",
+    "privacy",
+    "developer-tools"
+  ],
+  "author": "IniEyyy",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IniEyyy/guard-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/IniEyyy/guard-studio/issues"
+  },
+  "homepage": "https://github.com/IniEyyy/guard-studio#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "type": "module",
   "dependencies": {
     "luaparse": "^0.3.1"
