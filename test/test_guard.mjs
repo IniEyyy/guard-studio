@@ -110,9 +110,62 @@ f()`, 'latin1');
     assert.ok(!a.code.includes('customer-private-string'));
     assert.ok(!b.code.includes('customer-private-string'));
   });
+  test('custom profile selects protection layers independently', () => {
+    const src = `local secret='private-value' return secret`;
+    const plain = verify(src, { profile: 'custom', rename: true, maskStrings: false, seed: 'custom' }, 'custom-plain');
+    assert.equal(plain.stats.strings, 0);
+    assert.ok(plain.code.includes('private-value'));
+    assert.ok(!plain.code.includes('local secret'));
+    const masked = verify(src, { profile: 'custom', rename: false, maskStrings: true, seed: 'custom' }, 'custom-masked');
+    assert.equal(masked.stats.strings, 1);
+    assert.ok(masked.code.includes('local secret'));
+    assert.ok(!masked.code.includes('private-value'));
+    const none = verify(src, { profile: 'custom', rename: false, maskStrings: false, seed: 'custom' }, 'custom-none');
+    assert.equal(none.stats.renamed, 0);
+    assert.equal(none.stats.strings, 0);
+    assert.ok(none.code.includes('local secret'));
+    assert.ok(none.code.includes('private-value'));
+  });
+  test('custom profile encodes constants', () => {
+    const src = `local a, b, c = 123, 1.0, true local d, e = 0.5, 0x1p0 print(a, b, c, d, e, math.type(a), math.type(b), math.type(e))`;
+    const result = verify(src, { profile: 'custom', rename: false, encodeNumbers: true, seed: 'const' }, 'const');
+    assert.ok(result.stats.constants >= 3);
+    assert.ok(!result.code.includes('123'));
+    assert.ok(!result.code.includes('true'));
+    const ignored = obfuscate(src, { profile: 'balanced', encodeNumbers: true, seed: 'const' });
+    assert.equal(ignored.stats.constants, 0);
+  });
+  test('custom profile masks global names', () => {
+    const src = `print(tonumber('42'), type(nil), select('#', 1, 2))`;
+    const result = verify(src, { profile: 'custom', rename: false, maskGlobals: true, maskStrings: true, seed: 'globals' }, 'globals');
+    assert.ok(result.stats.globals >= 4);
+    assert.ok(!/\b(print|tonumber|type|select)\b/.test(result.code));
+    assert.ok(result.code.includes('_ENV'));
+    const plain = verify(src, { profile: 'custom', rename: false, maskGlobals: true, seed: 'globals' }, 'globals-plain');
+    assert.match(plain.code, /_ENV\s*\[\s*"print"\s*\]/);
+    assert.match(plain.code, /_ENV\s*\[\s*"tonumber"\s*\]/);
+    const ignored = obfuscate(src, { profile: 'fast', maskGlobals: true, seed: 'globals' });
+    assert.equal(ignored.stats.globals, 0);
+  });
+  test('custom profile adds opaque branches', () => {
+    const src = `local function f(x) if x > 0 then return x * 2 end return -x end print(f(3), f(-4))`;
+    const result = verify(src, { profile: 'custom', rename: false, opaqueBranches: true, seed: 'opaque' }, 'opaque');
+    assert.ok(result.stats.branches >= 1);
+    const plain = obfuscate(src, { profile: 'custom', rename: false, seed: 'opaque' });
+    assert.equal(plain.stats.branches, 0);
+    assert.ok(result.code.length > plain.code.length);
+  });
+  test('custom layers preserve corpus semantics', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'test', 'corpus_semantics.lua'), 'latin1');
+    const result = verify(src, { profile: 'custom', rename: true, maskStrings: true, encodeNumbers: true,
+      maskGlobals: true, opaqueBranches: true, seed: 'layers' }, 'layers-corpus');
+    assert.ok(result.stats.constants > 0);
+    assert.ok(result.stats.globals > 0);
+    assert.ok(result.stats.branches > 0);
+  });
   test('flatten rejects unsupported functions', () => {
     assert.throws(() => obfuscate('local function f() local x=1 return x end', { flatten: ['f'] }), /LocalStatement/);
-    assert.throws(() => obfuscate('return 1', { flatten: ['missing'] }), /tidak ditemukan/);
+    assert.throws(() => obfuscate('return 1', { flatten: ['missing'] }), /not found/);
     assert.throws(() => obfuscate('local function f() for i=1,5 do print(i) end end', { flatten: ['f'] }), /ForNumericStatement/);
   });
   test('Luau and Lua 5.4 attributes fail explicitly', () => {
@@ -128,6 +181,12 @@ f()`, 'latin1');
     fs.writeFileSync(input, `error('MUST_NOT_RUN')`, 'latin1');
     const r = run([input, '-o', output, '--seed', 'smoke']); assert.equal(r.status, 0, r.stderr);
     assert.ok(checkSyntax(output).ok);
+    const custom = path.join(dir, 'cli-custom.lua');
+    const customRun = run([input, '-o', custom, '--profile', 'custom', '--mask-strings',
+      '--encode-numbers', '--mask-globals', '--opaque-branches', '--seed', 'smoke']);
+    assert.equal(customRun.status, 0, customRun.stderr);
+    assert.ok(checkSyntax(custom).ok);
+    assert.ok(fs.readFileSync(custom, 'latin1').includes('_ENV'));
     const saved = fs.readFileSync(output);
     assert.notEqual(run([input, '-o', output]).status, 0);
     assert.deepEqual(fs.readFileSync(output), saved);

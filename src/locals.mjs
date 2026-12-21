@@ -2,7 +2,7 @@ import { walk } from './ast.mjs';
 
 export function checkLocalBudget(ast) {
   function check(count) {
-    if (count > 200) throw new Error('Transformasi melewati batas 200 local Lua. Gunakan --profile fast atau kurangi parameter/local');
+    if (count > 200) throw new Error("Transformation exceeds Lua's 200 local limit. Use --profile fast or reduce parameters/locals");
   }
   function body(sts, active) {
     check(active);

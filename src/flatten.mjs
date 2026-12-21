@@ -18,11 +18,11 @@ export function flatten(ast, requested, rng, fresh) {
       if (wanted.has(name)) { selected.push({ n, name }); matched.add(name); }
     }
   });
-  for (const name of wanted) if (!matched.has(name)) throw new Error(`Fungsi tidak ditemukan: ${name}`);
+  for (const name of wanted) if (!matched.has(name)) throw new Error(`Function not found: ${name}`);
   for (const { n, name } of selected) {
     for (const st of n.body) {
       walk(st, (child) => {
-        if (child.type === 'FunctionDeclaration') throw new Error(`Flatten ${name}: fungsi bersarang belum didukung`);
+        if (child.type === 'FunctionDeclaration') throw new Error(`Flatten ${name}: nested functions are not supported yet`);
       });
     }
     const state = fresh(), nodes = [], used = new Set([0]);
@@ -52,7 +52,7 @@ export function flatten(ast, requested, rng, fresh) {
             next = add([ifStmt(clauses)]);
             break;
           }
-          default: throw new Error(`Flatten ${name}: ${st.type} belum didukung. Pilih fungsi tanpa local, loop, atau goto`);
+          default: throw new Error(`Flatten ${name}: ${st.type} is not supported yet. Choose a function without locals, loops, or goto`);
         }
       }
       return next;
