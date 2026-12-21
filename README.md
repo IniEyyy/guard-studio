@@ -2,6 +2,8 @@
 
 A local-first Lua AST obfuscator with a browser studio and a command line tool.
 
+The Studio is live at [inieyyy.github.io/guard-studio](https://inieyyy.github.io/guard-studio/).
+
 Guard parses Lua, renames locals, strips comments, optionally masks string literals, and can flatten selected functions. The Studio runs entirely in the browser. Source code is never uploaded, saved automatically, or executed.
 
 ## What it does
