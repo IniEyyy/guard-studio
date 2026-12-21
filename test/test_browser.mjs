@@ -21,7 +21,7 @@ async function test(name, fn) { await fn(); checks.push(name); console.log(`PASS
 async function generate() {
   await page.locator('#generate').click();
   await page.waitForFunction(() => !document.getElementById('generate').disabled);
-  assert.match(await notice(), /Build selesai/);
+  assert.match(await notice(), /Build complete/);
   assert.ok((await output()).length);
 }
 async function saveDownload(selector, name) {
@@ -42,10 +42,17 @@ async function parity(original, generated) {
 }
 try {
   await page.goto(url);
+  await test('English UI and local-only labels', async () => {
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.match(await page.locator('.nav-item[data-view="comparison"]').textContent(), /Comparison/);
+    assert.match(await page.locator('.local-badge').textContent(), /LOCAL ONLY/);
+    assert.equal(await page.locator('#output-badge').textContent(), 'NOT PROCESSED');
+    assert.match(await notice(), /Ready\. Example Lua loaded/);
+  });
   await test('balanced demo and startup string masking', async () => {
     await generate();
     assert.equal(await page.locator('#stat-strings').textContent(), '2');
-    assert.ok(!(await output()).includes('Total belanja'));
+    assert.ok(!(await output()).includes('Order total'));
     await page.screenshot({ path: path.join(artifacts, 'desktop.png'), fullPage: true });
   });
   await test('download is real and matches native Lua output', async () => {
@@ -56,8 +63,8 @@ try {
   });
   await test('clipboard contains displayed source', async () => {
     await page.locator('#copy').click();
-    await page.waitForFunction(() => /disalin|Clipboard tidak tersedia/.test(document.getElementById('notice-text').textContent));
-    assert.match(await notice(), /disalin/);
+    await page.waitForFunction(() => /copied|Clipboard unavailable/.test(document.getElementById('notice-text').textContent));
+    assert.match(await notice(), /copied/);
     assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), await output());
   });
   await test('fixed seed is reproducible', async () => {
@@ -70,13 +77,47 @@ try {
     assert.equal(await output(), '');
     assert.equal(await page.locator('#download').isDisabled(), true);
     await generate(); assert.equal(await page.locator('#stat-strings').textContent(), '0');
-    assert.match(await output(), /Total belanja/);
+    assert.match(await output(), /Order total/);
+  });
+  await test('custom profile selects protection layers', async () => {
+    await page.locator('input[value="custom"]').check();
+    assert.equal(await page.locator('#custom-options').isVisible(), true);
+    assert.equal(await page.locator('#keep-names-option').isVisible(), false);
+    await page.locator('#custom-strings').uncheck();
+    await generate();
+    assert.equal(await page.locator('#stat-strings').textContent(), '0');
+    assert.match(await output(), /Order total/);
+    assert.notEqual(await page.locator('#stat-renamed').textContent(), '0');
+    await page.locator('#custom-rename').uncheck();
+    await generate();
+    assert.equal(await page.locator('#stat-renamed').textContent(), '0');
+    assert.match(await output(), /local function price/);
+    await page.locator('#custom-rename').check();
+    await page.locator('#custom-strings').check();
+    await generate();
+    assert.equal(await page.locator('#stat-strings').textContent(), '2');
+    assert.ok(!(await output()).includes('Order total'));
+    await page.locator('#custom-numbers').check();
+    await page.locator('#custom-globals').check();
+    await page.locator('#custom-branches').check();
+    await generate();
+    assert.notEqual(await page.locator('#stat-constants').textContent(), '0');
+    assert.notEqual(await page.locator('#stat-globals').textContent(), '0');
+    assert.match(await page.locator('#output-info').textContent(), /1 branches/);
+    const layered = await saveDownload('#download', 'custom-layers.guard.lua');
+    await parity(Buffer.from(await page.locator('#source').inputValue()), layered.target);
+    await page.locator('#custom-numbers').uncheck();
+    await page.locator('#custom-globals').uncheck();
+    await page.locator('#custom-branches').uncheck();
+    await page.locator('input[value="balanced"]').check();
+    assert.equal(await page.locator('#custom-options').isVisible(), false);
+    assert.equal(await page.locator('#keep-names-option').isVisible(), true);
   });
   await test('selected flatten and compact format preserve behavior', async () => {
     await page.locator('input[value="balanced"]').check();
     await page.locator('#flatten').fill('price');
     await page.locator('#pretty').uncheck();
-    await generate(); assert.match(await page.locator('#output-info').textContent(), /1 fungsi/);
+    await generate(); assert.match(await page.locator('#output-info').textContent(), /1 flattened/);
     const result = await saveDownload('#download', 'flatten.guard.lua');
     await parity(Buffer.from(await page.locator('#source').inputValue()), result.target);
     await page.locator('#flatten').fill(''); await page.locator('#pretty').check();
@@ -95,14 +136,14 @@ try {
     for (const source of ['', 'local =', 'local x: number = 1', 'local x <const> = 1']) {
       await page.locator('#source').fill(source); await page.locator('#generate').click();
       await page.waitForFunction(() => !document.getElementById('generate').disabled);
-      assert.match(await notice(), /kosong|gagal/); assert.equal(await output(), '');
+      assert.match(await notice(), /empty|failed/); assert.equal(await output(), '');
     }
   });
   await test('flatten rejects unsupported statements', async () => {
     await page.locator('#source').fill('local function bad() local x = 1 return x end print(bad())');
     await page.locator('#flatten').fill('bad'); await page.locator('#generate').click();
     await page.waitForFunction(() => !document.getElementById('generate').disabled);
-    assert.match(await notice(), /gagal/); await page.locator('#flatten').fill('');
+    assert.match(await notice(), /failed/); await page.locator('#flatten').fill('');
   });
   await test('UTF-8 upload and native byte parity', async () => {
     const bytes = Buffer.from('print("café \u{1F600}", string.byte("é", 1, 2))\n');
@@ -128,7 +169,7 @@ try {
   });
   await test('extension and 2 MiB file boundary', async () => {
     await page.locator('#file-input').setInputFiles({ name: 'wrong.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('test') });
-    assert.match(await notice(), /\.lua atau \.txt/);
+    assert.match(await notice(), /\.lua or \.txt/);
     await page.locator('#file-input').setInputFiles({ name: 'large.lua', mimeType: 'text/plain', buffer: Buffer.alloc(2 * 1024 * 1024 + 1, 32) });
     assert.match(await notice(), /2 MiB/);
   });
@@ -138,7 +179,7 @@ try {
     await page.locator('#source').fill(source);
     await page.locator('input[value="balanced"]').check();
     await page.locator('#generate').click(); await page.locator('#cancel').click();
-    assert.match(await notice(), /dibatalkan/);
+    assert.match(await notice(), /cancelled/);
     assert.equal(await page.locator('#source').inputValue(), source);
     assert.equal(await output(), ''); assert.equal(await page.locator('#generate').isEnabled(), true);
   });
@@ -156,8 +197,11 @@ try {
   await test('comparison navigation and benchmark download', async () => {
     await page.locator('.nav-item[data-view="comparison"]').click();
     assert.equal(await page.locator('#view-comparison').isVisible(), true);
-    assert.equal(await page.locator('#comparison-rows tr').count(), 3);
-    assert.equal(await page.locator('#comparison-rows').getByText('Belum diukur', { exact: true }).count(), 0);
+    assert.equal(await page.locator('#comparison-rows tr').count(), 6);
+    assert.equal(await page.locator('#comparison-rows').getByText('Not benchmarked', { exact: true }).count(), 3);
+    for (const label of await page.locator('#comparison-rows tr td:first-child').allTextContents()) {
+      assert.match(label, /^(Fast|Balanced|Custom:|Flatten)/);
+    }
     const result = await saveDownload('#benchmark-download', 'benchmark.json');
     assert.equal(JSON.parse(result.bytes).samples, 5);
     await page.locator('.nav-item[data-view="guide"]').click();

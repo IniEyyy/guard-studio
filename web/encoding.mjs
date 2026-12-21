@@ -9,7 +9,7 @@ export function latin1(bytes) {
 export function encode(text, encoding = 'utf-8') {
   if (encoding === 'utf-8') return new TextEncoder().encode(text);
   for (let i = 0; i < text.length; i++) {
-    if (text.charCodeAt(i) > 255) throw new Error('Berkas Latin-1 mengandung karakter baru di luar rentang byte. Gunakan escape Lua atau muat source UTF-8.');
+    if (text.charCodeAt(i) > 255) throw new Error('Latin-1 file contains a new character outside the byte range. Use Lua escapes or load UTF-8 source.');
   }
   return Uint8Array.from(text, (c) => c.charCodeAt(0));
 }
